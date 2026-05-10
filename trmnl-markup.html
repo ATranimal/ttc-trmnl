@@ -27,160 +27,65 @@
   ════════════════════════════════
 -->
 
-<div class="layout layout--col gap--space-between">
-  <div style="padding: 0 6px">
-    {% for stop in stops %}
-    <div style="margin-bottom: 12px">
-      <div
-        class="label label--underline"
-        style="margin-bottom: 5px; font-size: 13px; letter-spacing: 0.04em"
-      >
-        {{ stop.name }}
-      </div>
-
-      {% if stop.routes.size == 0 %}
-      <div class="label" style="opacity: 0.45">No predictions</div>
-      {% endif %} {% for route in stop.routes limit:3 %}
-      <div
-        style="
-          display: flex;
-          justify-content: space-between;
-          align-items: baseline;
-          margin-bottom: 3px;
-        "
-      >
-        <span class="label" style="flex: 0 0 38px; font-weight: 700"
-          >{{ route.route }}</span
-        >
-        <span
-          class="label"
-          style="
-            flex: 1;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-            padding: 0 8px;
-            opacity: 0.75;
-          "
-        >
-          {{ route.direction | remove: "- " | truncate: 34 }}
-        </span>
-        <span
-          class="label"
-          style="
-            flex: 0 0 auto;
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-          "
-        >
-          {% if route.arrivals.size == 0 %}— {% else %}{% for a in
-          route.arrivals limit:3 %}{{ a }}{% unless forloop.last %} · {%
-          endunless %}{% endfor %} {% endif %}
-        </span>
+<!-- FULL LAYOUT — paste this into the Full tab -->
+<div class="layout layout--col">
+  <div style="padding: 0 8px">
+    {% for stop in data.stops %}
+      {% for route in stop.routes %}
+      <div style="display: block; margin-bottom: 14px">
+        <div class="label" style="display: block; opacity: 0.6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-bottom: 4px">{{ route.route }} · {{ route.direction }}</div>
+        <div style="display: block; font-size: 1.5em; font-weight: 700; letter-spacing: 0.05em">{{ route.arrivals }}</div>
       </div>
       {% endfor %}
-    </div>
     {% endfor %}
   </div>
-
-  <div class="title_bar">
-    <img
-      class="image"
-      src="https://trmnl.com/images/plugins/trmnl--render.svg"
-    />
-    <span class="title">TTC</span>
-    <span class="instance">{{ updated }}</span>
-  </div>
+</div>
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg" />
+  <span class="title">TTC</span>
+  <span class="instance">{{ data.updated }}</span>
 </div>
 
-<!--
-  ════════════════════════════════
-  HALF LAYOUT  (half-vertical or half-horizontal)
-  Shows first 2 stops, up to 2 routes each
-  ════════════════════════════════
--->
-
-<!--
-<div class="layout layout--col gap--space-between">
-  <div style="padding: 0 6px;">
-
-    {% for stop in stops limit:2 %}
-    <div style="margin-bottom: 10px;">
-
-      <div class="label label--underline" style="margin-bottom: 4px; font-size: 12px;">
-        {{ stop.name }}
-      </div>
-
-      {% if stop.routes.size == 0 %}
-        <div class="label" style="opacity: 0.45;">No predictions</div>
-      {% endif %}
-
-      {% for route in stop.routes limit:2 %}
-      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
-        <span class="label" style="flex: 0 0 34px; font-weight: 700;">{{ route.route }}</span>
-        <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; opacity: 0.75;">
-          {{ route.direction | remove: "- " | truncate: 28 }}
-        </span>
-        <span class="label" style="flex: 0 0 auto; text-align: right;">
-          {% if route.arrivals.size == 0 %}—
-          {% else %}{% for a in route.arrivals limit:2 %}{{ a }}{% unless forloop.last %} · {% endunless %}{% endfor %}
-          {% endif %}
-        </span>
+<!-- HALF LAYOUT — paste this into the Half tabs -->
+<div class="layout layout--col">
+  <div style="padding: 0 8px">
+    {% for stop in data.stops %}
+      {% for route in stop.routes %}
+      <div style="display: block; margin-bottom: 10px">
+        <div class="label" style="display: block; opacity: 0.6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-bottom: 3px">{{ route.route }} · {{ route.direction }}</div>
+        <div style="display: block; font-size: 1.25em; font-weight: 700; letter-spacing: 0.05em">{{ route.arrivals }}</div>
       </div>
       {% endfor %}
-
-    </div>
     {% endfor %}
-
-  </div>
-
-  <div class="title_bar">
-    <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg" />
-    <span class="title">TTC</span>
-    <span class="instance">{{ updated }}</span>
   </div>
 </div>
--->
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg" />
+  <span class="title">TTC</span>
+  <span class="instance">{{ data.updated }}</span>
+</div>
 
+<!-- QUADRANT LAYOUT — paste this into the Quadrant tab -->
 <!--
-  ════════════════════════════════
-  QUADRANT LAYOUT  (smallest size)
-  Shows first stop only, up to 2 routes
-  ════════════════════════════════
--->
-
-<!--
-<div class="layout layout--col gap--space-between">
-  <div style="padding: 0 4px;">
-
-    {% assign stop = stops[0] %}
-    <div class="label label--underline" style="margin-bottom: 4px; font-size: 11px;">
-      {{ stop.name }}
-    </div>
-
-    {% if stop.routes.size == 0 %}
-      <div class="label" style="opacity: 0.45;">No predictions</div>
+<div class="layout layout--col">
+  <div style="padding: 0 4px">
+    {% assign stop = data.stops[0] %}
+    <div class="label label--underline" style="margin-bottom: 4px">{{ stop.name }}</div>
+    {% if stop.routes == empty %}
+    <div class="label" style="opacity: 0.45">No predictions</div>
     {% endif %}
-
-    {% for route in stop.routes limit:2 %}
-    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
-      <span class="label" style="flex: 0 0 30px; font-weight: 700;">{{ route.route }}</span>
-      <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 4px; opacity: 0.75; font-size: 11px;">
-        {{ route.direction | remove: "- " | truncate: 22 }}
-      </span>
-      <span class="label" style="flex: 0 0 auto; text-align: right;">
-        {% if route.arrivals.size == 0 %}—
-        {% else %}{{ route.arrivals | first }}{% endif %}
-      </span>
+    {% for route in stop.routes %}
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px">
+      <span class="label" style="flex: 0 0 30px; font-weight: 700">{{ route.route }}</span>
+      <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 4px; opacity: 0.75">{{ route.direction }}</span>
+      <span class="label" style="flex: 0 0 auto; text-align: right">{{ route.arrivals }}</span>
     </div>
     {% endfor %}
-
   </div>
-
-  <div class="title_bar">
-    <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg" />
-    <span class="title">TTC</span>
-    <span class="instance">{{ updated }}</span>
-  </div>
+</div>
+<div class="title_bar">
+  <img class="image" src="https://usetrmnl.com/images/plugins/trmnl--render.svg" />
+  <span class="title">TTC</span>
+  <span class="instance">{{ data.updated }}</span>
 </div>
 -->

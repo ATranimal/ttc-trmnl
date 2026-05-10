@@ -54,24 +54,23 @@ async function buildPayload(stops) {
               ? dir.prediction.slice(0, 3).map(p => formatMinutes(p.minutes))
               : [formatMinutes(dir.prediction.minutes)];
 
-            routes.push({
-              route: pred.routeTag,
-              direction: dir.title,
-              arrivals,
-            });
+            // Strip leading "North/South/East/West - NNN RouteName towards " boilerplate
+            // down to just "RouteName towards Destination" to fit on screen
+            const direction = dir.title.replace(/^[NSEW][a-z]+ - \d+ /, '');
+
+            routes.push({ route: pred.routeTag, direction, arrivals: arrivals.join(' · ') || '—' });
           }
 
           // Route listed but no active predictions
           if (dirs.length === 0 && pred.dirTitleBecauseNoPredictions) {
-            routes.push({
-              route: pred.routeTag,
-              direction: pred.dirTitleBecauseNoPredictions,
-              arrivals: [],
-            });
+            const direction = pred.dirTitleBecauseNoPredictions.replace(/^[NSEW][a-z]+ - \d+ /, '');
+            routes.push({ route: pred.routeTag, direction, arrivals: '—' });
           }
         }
 
-        return { name: resolvedLabel, stopId, routes };
+        // Cap at 4 routes per stop, and drop any with no active predictions
+        const activeRoutes = routes.filter(r => r.arrivals !== '—').slice(0, 4);
+        return { name: resolvedLabel, stopId, routes: activeRoutes };
       } catch (err) {
         console.error(`Failed to fetch stop ${stopId}:`, err.message);
         return { name: label || stopId, stopId, routes: [], error: true };
