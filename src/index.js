@@ -34,14 +34,17 @@ async function buildPayload(stops) {
         const resp = await fetchPredictions(stopId);
         const preds = resp.predictions;
 
-        if (!preds || preds.length === 0) {
-          return { name: label, stopId, routes: [] };
-        }
+        // Resolve label: use config label if set, otherwise use the stop title from the API
+        const predList = Array.isArray(preds) ? preds : (preds ? [preds] : []);
+        const resolvedLabel = label || predList[0]?.stopTitle || stopId;
 
-        // Each entry in preds is one route at this stop.
+        if (predList.length === 0) {
+          return { name: resolvedLabel, stopId, routes: [] };
+        }
+        // Each entry in predList is one route at this stop.
         // `direction` may be a single object or an array (multiple directions).
         const routes = [];
-        for (const pred of preds) {
+        for (const pred of predList) {
           const dirs = pred.direction
             ? Array.isArray(pred.direction) ? pred.direction : [pred.direction]
             : [];
@@ -68,10 +71,10 @@ async function buildPayload(stops) {
           }
         }
 
-        return { name: label, stopId, routes };
+        return { name: resolvedLabel, stopId, routes };
       } catch (err) {
         console.error(`Failed to fetch stop ${stopId}:`, err.message);
-        return { name: label, stopId, routes: [], error: true };
+        return { name: label || stopId, stopId, routes: [], error: true };
       }
     })
   );
@@ -97,10 +100,10 @@ app.get('/api/ttc', async (req, res) => {
     let stops = config.stops;
 
     if (req.query.stops) {
-      stops = req.query.stops.split(',').map((entry) => {
-        const [stopId, ...rest] = entry.trim().split(':');
-        return { stopId: stopId.trim(), label: rest.join(':').trim() || stopId.trim() };
-      });
+      stops = req.query.stops.split(',').map((id) => ({
+        stopId: id.trim(),
+        label: null, // resolved from API response
+      }));
     }
 
     // Cache key includes the stop list so different URL configs don't collide

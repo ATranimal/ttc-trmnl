@@ -28,40 +28,66 @@
 -->
 
 <div class="layout layout--col gap--space-between">
-  <div style="padding: 0 6px;">
-
+  <div style="padding: 0 6px">
     {% for stop in stops %}
-    <div style="margin-bottom: 12px;">
-
-      <div class="label label--underline" style="margin-bottom: 5px; font-size: 13px; letter-spacing: 0.04em;">
+    <div style="margin-bottom: 12px">
+      <div
+        class="label label--underline"
+        style="margin-bottom: 5px; font-size: 13px; letter-spacing: 0.04em"
+      >
         {{ stop.name }}
       </div>
 
       {% if stop.routes.size == 0 %}
-        <div class="label" style="opacity: 0.45;">No predictions</div>
-      {% endif %}
-
-      {% for route in stop.routes limit:3 %}
-      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px;">
-        <span class="label" style="flex: 0 0 38px; font-weight: 700;">{{ route.route }}</span>
-        <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 8px; opacity: 0.75;">
+      <div class="label" style="opacity: 0.45">No predictions</div>
+      {% endif %} {% for route in stop.routes limit:3 %}
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: baseline;
+          margin-bottom: 3px;
+        "
+      >
+        <span class="label" style="flex: 0 0 38px; font-weight: 700"
+          >{{ route.route }}</span
+        >
+        <span
+          class="label"
+          style="
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            padding: 0 8px;
+            opacity: 0.75;
+          "
+        >
           {{ route.direction | remove: "- " | truncate: 34 }}
         </span>
-        <span class="label" style="flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums;">
-          {% if route.arrivals.size == 0 %}—
-          {% else %}{% for a in route.arrivals limit:3 %}{{ a }}{% unless forloop.last %} · {% endunless %}{% endfor %}
-          {% endif %}
+        <span
+          class="label"
+          style="
+            flex: 0 0 auto;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+          "
+        >
+          {% if route.arrivals.size == 0 %}— {% else %}{% for a in
+          route.arrivals limit:3 %}{{ a }}{% unless forloop.last %} · {%
+          endunless %}{% endfor %} {% endif %}
         </span>
       </div>
       {% endfor %}
-
     </div>
     {% endfor %}
-
   </div>
 
   <div class="title_bar">
-    <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg" />
+    <img
+      class="image"
+      src="https://trmnl.com/images/plugins/trmnl--render.svg"
+    />
     <span class="title">TTC</span>
     <span class="instance">{{ updated }}</span>
   </div>
