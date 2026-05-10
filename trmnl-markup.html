@@ -1,0 +1,160 @@
+<!--
+  TRMNL Markup Template — TTC Arrivals
+  ──────────────────────────────────────────────────────────────────────
+  HOW TO USE
+  1. Deploy your server and copy its public URL.
+  2. In TRMNL → Plugins → Private Plugin, set:
+       Strategy : Polling
+       Polling URL: https://your-server.com/api/ttc?stops=STOPID:Label,STOPID:Label,STOPID:Label
+       (URL-encode spaces as +, & as %26)
+  3. Open "Edit Markup" and paste the relevant block below into each tab:
+       - FULL tab        → paste the FULL section
+       - HALF V tab      → paste the HALF section
+       - HALF H tab      → paste the HALF section
+       - QUADRANT tab    → paste the QUADRANT section
+  4. Click Force Refresh to pull live data.
+
+  The stops query param drives which stops appear.
+  Up to 3 stops are shown on the full screen; half/quadrant show fewer.
+
+  Example polling URL (3 stops):
+    https://your-server.com/api/ttc?stops=5957:Queen+%26+Bathurst,3642:King+%26+Bay,1171:Bloor+%26+Yonge
+──────────────────────────────────────────────────────────────────────
+
+  ════════════════════════════════
+  FULL LAYOUT  (800 × 480 px)
+  Shows all 3 stops, up to 3 routes each
+  ════════════════════════════════
+-->
+
+<div class="layout layout--col gap--space-between">
+  <div style="padding: 0 6px;">
+
+    {% for stop in stops %}
+    <div style="margin-bottom: 12px;">
+
+      <div class="label label--underline" style="margin-bottom: 5px; font-size: 13px; letter-spacing: 0.04em;">
+        {{ stop.name }}
+      </div>
+
+      {% if stop.routes.size == 0 %}
+        <div class="label" style="opacity: 0.45;">No predictions</div>
+      {% endif %}
+
+      {% for route in stop.routes limit:3 %}
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3px;">
+        <span class="label" style="flex: 0 0 38px; font-weight: 700;">{{ route.route }}</span>
+        <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 8px; opacity: 0.75;">
+          {{ route.direction | remove: "- " | truncate: 34 }}
+        </span>
+        <span class="label" style="flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums;">
+          {% if route.arrivals.size == 0 %}—
+          {% else %}{% for a in route.arrivals limit:3 %}{{ a }}{% unless forloop.last %} · {% endunless %}{% endfor %}
+          {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <div class="title_bar">
+    <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg" />
+    <span class="title">TTC</span>
+    <span class="instance">{{ updated }}</span>
+  </div>
+</div>
+
+<!--
+  ════════════════════════════════
+  HALF LAYOUT  (half-vertical or half-horizontal)
+  Shows first 2 stops, up to 2 routes each
+  ════════════════════════════════
+-->
+
+<!--
+<div class="layout layout--col gap--space-between">
+  <div style="padding: 0 6px;">
+
+    {% for stop in stops limit:2 %}
+    <div style="margin-bottom: 10px;">
+
+      <div class="label label--underline" style="margin-bottom: 4px; font-size: 12px;">
+        {{ stop.name }}
+      </div>
+
+      {% if stop.routes.size == 0 %}
+        <div class="label" style="opacity: 0.45;">No predictions</div>
+      {% endif %}
+
+      {% for route in stop.routes limit:2 %}
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
+        <span class="label" style="flex: 0 0 34px; font-weight: 700;">{{ route.route }}</span>
+        <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; opacity: 0.75;">
+          {{ route.direction | remove: "- " | truncate: 28 }}
+        </span>
+        <span class="label" style="flex: 0 0 auto; text-align: right;">
+          {% if route.arrivals.size == 0 %}—
+          {% else %}{% for a in route.arrivals limit:2 %}{{ a }}{% unless forloop.last %} · {% endunless %}{% endfor %}
+          {% endif %}
+        </span>
+      </div>
+      {% endfor %}
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <div class="title_bar">
+    <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg" />
+    <span class="title">TTC</span>
+    <span class="instance">{{ updated }}</span>
+  </div>
+</div>
+-->
+
+<!--
+  ════════════════════════════════
+  QUADRANT LAYOUT  (smallest size)
+  Shows first stop only, up to 2 routes
+  ════════════════════════════════
+-->
+
+<!--
+<div class="layout layout--col gap--space-between">
+  <div style="padding: 0 4px;">
+
+    {% assign stop = stops[0] %}
+    <div class="label label--underline" style="margin-bottom: 4px; font-size: 11px;">
+      {{ stop.name }}
+    </div>
+
+    {% if stop.routes.size == 0 %}
+      <div class="label" style="opacity: 0.45;">No predictions</div>
+    {% endif %}
+
+    {% for route in stop.routes limit:2 %}
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px;">
+      <span class="label" style="flex: 0 0 30px; font-weight: 700;">{{ route.route }}</span>
+      <span class="label" style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 4px; opacity: 0.75; font-size: 11px;">
+        {{ route.direction | remove: "- " | truncate: 22 }}
+      </span>
+      <span class="label" style="flex: 0 0 auto; text-align: right;">
+        {% if route.arrivals.size == 0 %}—
+        {% else %}{{ route.arrivals | first }}{% endif %}
+      </span>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <div class="title_bar">
+    <img class="image" src="https://trmnl.com/images/plugins/trmnl--render.svg" />
+    <span class="title">TTC</span>
+    <span class="instance">{{ updated }}</span>
+  </div>
+</div>
+-->

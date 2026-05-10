@@ -1,0 +1,16 @@
+{
+  "name": "ttc-trmnl",
+  "version": "1.0.0",
+  "description": "TTC transit arrivals plugin for TRMNL",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.0.0",
+    "express": "^4.18.0"
+  }
+}
