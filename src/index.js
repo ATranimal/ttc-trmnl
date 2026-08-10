@@ -13,8 +13,13 @@ let cache = { data: null, ts: 0 };
 const CACHE_TTL_MS = 30_000;
 
 async function fetchPredictions(stopId) {
+  // TTC stop IDs in this feed are purely numeric. Strip anything like a
+  // ":Label" suffix so characters such as "&" never reach the API — the Umoiq
+  // backend embeds stopId into an internal XML document, and a literal "&"
+  // crashes it with "Missing ';' in XML entity".
+  const numericId = String(stopId).match(/\d+/)?.[0] ?? String(stopId);
   const url =
-    `${TTC_BASE}?command=predictions&a=ttc&stopId=${encodeURIComponent(stopId)}`;
+    `${TTC_BASE}?command=predictions&a=ttc&stopId=${encodeURIComponent(numericId)}`;
 
   const res = await fetch(url);
   if (!res.ok) throw new Error(`TTC API returned ${res.status}`);
@@ -99,10 +104,11 @@ app.get('/api/ttc', async (req, res) => {
     let stops = config.stops;
 
     if (req.query.stops) {
-      stops = req.query.stops.split(',').map((id) => ({
-        stopId: id.trim(),
-        label: null, // resolved from API response
-      }));
+      // Format: comma-separated values, each either a bare stopId or stopId:Label
+      stops = req.query.stops.split(',').map((entry) => {
+        const [stopId, ...rest] = entry.trim().split(':');
+        return { stopId: stopId.trim(), label: rest.join(':').trim() || null };
+      });
     }
 
     // Cache key includes the stop list so different URL configs don't collide

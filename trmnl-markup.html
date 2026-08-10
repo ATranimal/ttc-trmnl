@@ -52,7 +52,7 @@
     {% for stop in data.stops %}
       {% for route in stop.routes %}
       <div style="display: block; margin-bottom: 10px">
-        <div class="label" style="display: block; opacity: 0.6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-bottom: 3px">{{ route.route }} · {{ route.direction }}</div>
+        <div class="label" style="display: block; opacity: 0.6; margin-bottom: 3px">{{ route.route }} · {{ route.direction }}</div>
         <div style="display: block; font-size: 1.25em; font-weight: 700; letter-spacing: 0.05em">{{ route.arrivals }}</div>
       </div>
       {% endfor %}
